@@ -15,7 +15,7 @@ export class JobResponseDto {
   messageType!: MessageType | null;
   board!: Board | null;
   taskDescription!: string | null;
-  /** Прапорець «оновлення банера»; true лише для статусів welcome/system_email_html_update. */
+  /** Прапорець «оновлення банера»; true лише для статусів welcome/system_email_html_update і churn_15/churn_30_html_update. */
   isBannerUpdate!: boolean;
   /** Поля SEO-джоби (kind = seo), у communication-джобах null. */
   language!: string | null;

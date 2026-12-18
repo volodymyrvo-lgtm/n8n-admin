@@ -242,7 +242,7 @@ describe('POST /jobs — нові task-статуси оновлення HTML л
     llm: 'm',
   };
 
-  it.each(['welcome_email_html_update', 'system_email_html_update'])('%s: достатньо taskStatus і taskDescription', async (taskStatus) => {
+  it.each(['welcome_email_html_update', 'system_email_html_update', 'churn_15_html_update', 'churn_30_html_update'])('%s: достатньо taskStatus і taskDescription', async (taskStatus) => {
     const dto = await parse(CreateJobDto, { taskStatus, taskDescription: 'Оновити лист' });
     expect(dto).toMatchObject({ taskStatus, taskDescription: 'Оновити лист' });
     expect(dto.isBannerUpdate).toBeUndefined();

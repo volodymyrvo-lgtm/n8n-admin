@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import { RequestMethod } from '@nestjs/common';
 import { describe, expect, it } from 'vitest';
 import { BannersController } from '../banners/banners.controller.js';
+import { CustomerAssetsController } from '../customer-assets/customer-assets.controller.js';
 import { CustomerFoldersController } from '../customer-folders/customer-folders.controller.js';
 import { GlossariesController } from '../glossaries/glossaries.controller.js';
 import { Role } from '../generated/prisma/client.js';
@@ -34,6 +35,7 @@ const CONTROLLERS = [
   JobErrorsController,
   BannersController,
   CustomerFoldersController,
+  CustomerAssetsController,
   UpdatedEmailsController,
   LlmUsageController,
   RulesController,
@@ -116,6 +118,7 @@ describe('Матриця ролей', () => {
     expect(allowed('GET /jobs/:id')).toBe(true);
     expect(allowed('GET /banners')).toBe(true);
     expect(allowed('GET /customer-folders')).toBe(true);
+    expect(allowed('GET /customer-assets')).toBe(true);
     expect(allowed('GET /updated-emails')).toBe(true);
     expect(allowed('GET /updated-emails/:id')).toBe(true);
     expect(allowed('GET /rules')).toBe(true);

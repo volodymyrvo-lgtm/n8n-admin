@@ -30,6 +30,8 @@ enum TaskStatus {
   localization
   welcome_email_html_update
   system_email_html_update
+  churn_15_html_update
+  churn_30_html_update
   short_communication_update
 
   @@map("task_status")
@@ -122,7 +124,7 @@ model Job {
   board           Board?
   taskDescription String?      @map("task_description")
   /// Прапорець «оновлення банера»; має сенс лише для taskStatus
-  /// welcome_email_html_update / system_email_html_update, в інших джобах false.
+  /// welcome/system_email_html_update і churn_15/churn_30_html_update, в інших джобах false.
   isBannerUpdate  Boolean      @default(false) @map("is_banner_update")
 
   /// Мова: обов'язкова для SEO-джоб (kind = seo), у communication-джобах

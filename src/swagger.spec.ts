@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AppController } from './app.controller.js';
 import { AuthController } from './auth/auth.controller.js';
 import { BannersController } from './banners/banners.controller.js';
+import { CustomerAssetsController } from './customer-assets/customer-assets.controller.js';
 import { CustomerFoldersController } from './customer-folders/customer-folders.controller.js';
 import { GlossariesController } from './glossaries/glossaries.controller.js';
 import { JobErrorsController } from './job-errors/job-errors.controller.js';
@@ -36,6 +37,7 @@ beforeAll(async () => {
       JobErrorsController,
       BannersController,
       CustomerFoldersController,
+      CustomerAssetsController,
       UpdatedEmailsController,
       LlmUsageController,
       RulesController,
@@ -68,7 +70,7 @@ describe('Swagger-документ', () => {
       expect(operation.tags?.length, key).toBe(1);
     }
     const tags = new Set([...operations.values()].map((operation) => operation.tags![0]));
-    for (const tag of ['auth', 'users', 'jobs', 'job-errors', 'banners', 'customer-folders', 'llm-usage', 'rules', 'prompts', 'glossaries']) {
+    for (const tag of ['auth', 'users', 'jobs', 'job-errors', 'banners', 'customer-folders', 'customer-assets', 'llm-usage', 'rules', 'prompts', 'glossaries']) {
       expect(tags.has(tag), tag).toBe(true);
     }
   });

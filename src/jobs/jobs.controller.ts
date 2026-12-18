@@ -40,7 +40,8 @@ export class JobsController {
    * prompts) обмежені RolesGuard'ом до admin. reader і analyst лише читають.
    * Джоба одразу пов'язується зі створювачем через runnedBy.
    *
-   * Для taskStatus welcome_email_html_update / system_email_html_update
+   * Для taskStatus welcome_email_html_update / system_email_html_update /
+   * churn_15_html_update / churn_30_html_update
    * потрібні лише taskStatus, taskDescription і необов'язковий isBannerUpdate;
    * решта полів (steps, jobType, messageType, board, ruleIds, sm, llm)
    * ігнорується. Для інших статусів поля нижче обов'язкові, а
@@ -68,7 +69,7 @@ export class JobsController {
         },
       },
       htmlUpdate: {
-        summary: 'Оновлення HTML листа (welcome/system_email_html_update)',
+        summary: 'Оновлення HTML листа (welcome/system/churn_15/churn_30_html_update)',
         value: { taskStatus: 'welcome_email_html_update', taskDescription: 'Оновити банер у листі', isBannerUpdate: true },
       },
     },

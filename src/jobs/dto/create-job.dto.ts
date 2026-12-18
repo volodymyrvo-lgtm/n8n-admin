@@ -5,7 +5,8 @@ import { isHtmlUpdateTaskStatus } from '../html-update-task-status.js';
 import { isShortCommunicationTaskStatus } from '../short-communication-task-status.js';
 
 /**
- * Для taskStatus welcome_email_html_update / system_email_html_update приходять
+ * Для taskStatus welcome_email_html_update / system_email_html_update /
+ * churn_15_html_update / churn_30_html_update приходять
  * лише taskStatus, taskDescription та необов'язковий isBannerUpdate, тому решта
  * полів для них не валідується (і сервіс її ігнорує).
  */
@@ -56,7 +57,7 @@ export class CreateJobDto {
 
   /**
    * Прапорець «оновлення банера». Необов'язковий і допустимий лише для
-   * taskStatus welcome_email_html_update / system_email_html_update; true для
+   * taskStatus welcome/system_email_html_update і churn_15/churn_30_html_update; true для
    * інших статусів сервіс відхиляє (400). За замовчуванням false.
    */
   @IsOptional()

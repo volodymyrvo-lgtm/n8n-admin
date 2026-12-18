@@ -80,7 +80,7 @@ export class JobsService {
       return this.createHtmlUpdate(dto, createdByUserId);
     }
     if (dto.isBannerUpdate === true) {
-      throw new BadRequestException('isBannerUpdate is allowed only for taskStatus "welcome_email_html_update" or "system_email_html_update"');
+      throw new BadRequestException('isBannerUpdate is allowed only for taskStatus "welcome_email_html_update", "system_email_html_update", "churn_15_html_update" or "churn_30_html_update"');
     }
 
     if (isShortCommunicationTaskStatus(dto.taskStatus)) {
@@ -172,7 +172,7 @@ export class JobsService {
 
   /**
    * Джоба оновлення HTML листа (taskStatus welcome_email_html_update /
-   * system_email_html_update): береться лише taskDescription та isBannerUpdate
+   * system_email_html_update / churn_15_html_update / churn_30_html_update): береться лише taskDescription та isBannerUpdate
    * (за замовчуванням false). steps починаються порожнім об'єктом (далі їх
    * наповнює n8n через PATCH); jobType, messageType, board, sm, llm лишаються
    * null, правил немає. Решту переданих полів ігноруємо.
