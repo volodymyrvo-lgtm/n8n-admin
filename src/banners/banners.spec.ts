@@ -14,13 +14,13 @@ const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a
 const file = (buffer: Buffer) => ({ buffer, size: buffer.length });
 const JOB_ID = '11111111-1111-4111-8111-111111111111';
 
-function makeService(opts: { jobExists?: boolean; dbFails?: boolean } = {}) {
+function makeService(opts: { jobExists?: boolean; dbFails?: boolean; job?: { taskDescription: string | null; messageType: string | null } } = {}) {
   const bannerCreate = vi.fn((args: { data: Record<string, unknown> }) =>
     opts.dbFails
       ? Promise.reject(new Error('db down'))
       : Promise.resolve({ status: 'pending', createdAt: new Date('2026-10-23T10:00:00Z'), jobId: null, ...args.data }),
   );
-  const jobFindUnique = vi.fn().mockResolvedValue(opts.jobExists === false ? null : { id: JOB_ID });
+  const jobFindUnique = vi.fn().mockResolvedValue(opts.jobExists === false ? null : { id: JOB_ID, ...opts.job });
   const prisma = { banner: { create: bannerCreate }, job: { findUnique: jobFindUnique } };
   const storage = {
     buildPath: vi.fn((id: string) => `${id}/file.png`),
@@ -102,6 +102,32 @@ describe('BannersService.create', () => {
     const { service, bannerCreate } = makeService();
     await service.create({ figmaImageName: 'b', jobId: JOB_ID }, file(PNG));
     expect(bannerCreate.mock.calls[0]![0].data).toMatchObject({ jobId: JOB_ID });
+  });
+
+  it('з jobId назва перебудовується за описом джоби (em id, суфікс)', async () => {
+    const { service, bannerCreate } = makeService({ job: { taskDescription: 'churn 30 em id 18 az v2 r10 id 194', messageType: 'email' } });
+    const result = await service.create({ figmaImageName: '194_az', jobId: JOB_ID }, file(PNG));
+    expect(bannerCreate.mock.calls[0]![0].data).toMatchObject({ figmaImageName: '18_az_c30_v2_r10' });
+    expect(result).toMatchObject({ figmaImageName: '18_az_c30_v2_r10' });
+  });
+
+  it('push-джоба: число з push id й суфікс _p', async () => {
+    const { service, bannerCreate } = makeService({ job: { taskDescription: 'churn 30 push id 10 az v1 r10 id 315 b2', messageType: 'mobile_push' } });
+    await service.create({ figmaImageName: '315_az', jobId: JOB_ID }, file(PNG));
+    expect(bannerCreate.mock.calls[0]![0].data).toMatchObject({ figmaImageName: '10_az_c30_v1_r10_p' });
+  });
+
+  it('неповний опис джоби: назва з n8n зберігається як є, банер усе одно створюється', async () => {
+    const { service, bannerCreate } = makeService({ job: { taskDescription: 'churn 30 az', messageType: null } });
+    await service.create({ figmaImageName: '194_az', jobId: JOB_ID }, file(PNG));
+    expect(bannerCreate.mock.calls[0]![0].data).toMatchObject({ figmaImageName: '194_az' });
+  });
+
+  it('без jobId назва не змінюється', async () => {
+    const { service, bannerCreate, jobFindUnique } = makeService();
+    await service.create({ figmaImageName: '194_az' }, file(PNG));
+    expect(jobFindUnique).not.toHaveBeenCalled();
+    expect(bannerCreate.mock.calls[0]![0].data).toMatchObject({ figmaImageName: '194_az' });
   });
 
   it('збій запису в БД → файл прибирається зі Storage, помилка прокидається далі', async () => {

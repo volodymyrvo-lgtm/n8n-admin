@@ -3,7 +3,10 @@ import { IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength } from 'class-valid
 
 /** Текстові поля multipart-форми POST /banners (сам файл — у полі "file"). */
 export class CreateBannerDto {
-  /** Назва фрейму/картинки у Figma. Не унікальна: банер можуть перегенерувати. */
+  /**
+   * Назва фрейму/картинки у Figma. Не унікальна: банер можуть перегенерувати.
+   * Якщо задано jobId, бекенд приводить її до формату за описом джоби (banner-name.ts).
+   */
   @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
   @IsNotEmpty()

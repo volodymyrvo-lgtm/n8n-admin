@@ -27,6 +27,11 @@ export class BannersController {
    * n8n завантажує PNG банера. multipart/form-data: поле "file" (PNG, до
    * 10 МБ), текстові figmaImageName і необов'язковий jobId. Авторизація —
    * X-API-Key, як і в решти машинних маршрутів (без ролей).
+   *
+   * Якщо передано jobId, назва figmaImageName перебудовується за task_description
+   * джоби (число з «em id» / «push id», суфікс _c15|_c30_v<N>_r<N>, для push ще
+   * _p), див. banner-name.ts. Якщо опис неповний, назва лишається як прийшла.
+   * У відповіді поле figmaImageName вже з підсумковою назвою.
    */
   @Post()
   @UseGuards(ApiKeyGuard)
@@ -37,7 +42,7 @@ export class BannersController {
       required: ['file', 'figmaImageName'],
       properties: {
         file: { type: 'string', format: 'binary', description: 'PNG, до 10 МБ' },
-        figmaImageName: { type: 'string', maxLength: 255, description: 'Назва фрейму/картинки у Figma' },
+        figmaImageName: { type: 'string', maxLength: 255, description: 'Назва фрейму/картинки у Figma. З jobId бекенд перебудовує її за описом джоби (число з em/push id, суфікс _c30_v2_r10, для push _p)' },
         jobId: { type: 'string', format: 'uuid', description: 'Джоба, що породила банер (необов\'язково)' },
       },
     },

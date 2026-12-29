@@ -2,6 +2,7 @@ import { BadRequestException, ConflictException, Injectable, Logger, NotFoundExc
 import { BannerStatus, type Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { StorageService } from '../storage/storage.service.js';
+import { resolveBannerName } from './banner-name.js';
 import { BannerListItemDto, BannerResponseDto, DeleteBannersResponseDto, PaginatedBannersResponseDto } from './dto/banner-response.dto.js';
 import { CreateBannerDto } from './dto/create-banner.dto.js';
 import { FindBannersQueryDto } from './dto/find-banners-query.dto.js';
@@ -40,11 +41,20 @@ export class BannersService {
     const validFile = BannersService.assertValidPng(file);
 
     // Перевірка ДО завантаження, щоб неіснуюча джоба не залишила файл у Storage.
+    // Опис джоби потрібен і для назви банера (див. banner-name.ts).
+    let figmaImageName = dto.figmaImageName;
     if (dto.jobId) {
-      const job = await this.prisma.job.findUnique({ where: { id: dto.jobId }, select: { id: true } });
+      const job = await this.prisma.job.findUnique({ where: { id: dto.jobId }, select: { id: true, taskDescription: true, messageType: true } });
       if (!job) {
         throw new BadRequestException(`Job "${dto.jobId}" not found`);
       }
+      const resolved = resolveBannerName(dto.figmaImageName, job);
+      if (resolved.problem) {
+        this.logger.warn(`Banner name "${dto.figmaImageName}" of job ${dto.jobId} kept as is: ${resolved.problem}`);
+      } else if (resolved.name !== dto.figmaImageName) {
+        this.logger.log(`Banner name "${dto.figmaImageName}" -> "${resolved.name}" (job ${dto.jobId})`);
+      }
+      figmaImageName = resolved.name;
     }
 
     const id = uuidv7();
@@ -56,7 +66,7 @@ export class BannersService {
         data: {
           id,
           jobId: dto.jobId,
-          figmaImageName: dto.figmaImageName,
+          figmaImageName,
           storagePath,
           mimeType: 'image/png',
           sizeBytes: validFile.buffer.length,
